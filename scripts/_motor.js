@@ -20,9 +20,10 @@ function lerArgs(argv){const pos=[],op={p:{}};
 const noAr=()=>new Promise(r=>{const q=http.get(`http://localhost:${PORT}/`,res=>{res.resume();r(true)});q.on('error',()=>r(false));q.setTimeout(1500,()=>{q.destroy();r(false)})});
 async function servidor(){if(await noAr())return;const sv=require('../serve.js');await new Promise((r,j)=>{sv.once('error',j);sv.listen(PORT,r)});sv.unref()}
 
-async function abrir(){
+async function abrir(op={}){
  await servidor();
- let browser;try{browser=await chromium.launch()}catch(e){console.error('Falta o navegador do Playwright. Rode uma vez:  npx playwright install chromium');process.exit(1)}
+ const args=op.gpu?['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']:[]; // a placa de vídeo deixa a gravação ~15x mais rápida
+ let browser;try{browser=await chromium.launch({args})}catch(e){console.error('Falta o navegador do Playwright. Rode uma vez:  npx playwright install chromium');process.exit(1)}
  const erros=[];
  async function pagina(){const page=await browser.newPage();page.on('pageerror',e=>erros.push(e.message));
   await page.goto(`http://localhost:${PORT}/`).catch(()=>{throw new Error(`Não achei a cidade em http://localhost:${PORT}. Confira se outra coisa está usando a porta ${PORT}.`)});

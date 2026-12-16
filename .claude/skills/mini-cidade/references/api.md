@@ -80,4 +80,12 @@ Pra conferir um cartucho: `node scripts/verificar.js <id> 2a` (sorteios, a mesma
 
 No navegador, `SIM.nova(cenario, cfg, semente, pop)` começa uma cidade pausada (cfg na unidade do menu, ex.: `{prazo:10}` = 10 anos), `SIM.avancar(dias)` roda rápido, `SIM.resultado()` devolve números e `SIM.dossie()` devolve tudo (marcos, logs, linhas do tempo, votações). `SIM.tela=false` desliga o desenho. Os scripts `testar.js` e `rodadas.js` fazem isso por você.
 
+Pra gravar (é o que `scripts/gravar.js` usa): `SIM.velocidade('20min')`, `SIM.camera('seguir',{papel:'A super',rad:22,el:.7})` (ou `'cinema'`, `'geral'`) e `SIM.quadros(n,fps)` avança n quadros com tempo fixo, sem depender do relógio do computador.
+
+Campo visual: `p._alt` (0 a ~3) levanta a pessoa do chão, pra quem voa. A sombra fica no chão e a câmera de seguir sobe junto.
+
+Efeitos de cena (veja `super_imortal.js`): no gancho `visual(e,now)` crie objetos com `THREE` e `scene` (fogo, fumaça, raios, brilho) e posicione com `posV(p)` e `altV(p)`, que devolvem a posição **desenhada** (no momento decisivo a cidade anda de 2 em 2 min e a tela desliza entre um passo e outro). Efeitos disparados pela simulação (um raio na hora de uma morte) vão numa fila e ganham o relógio `now` na primeira vez que `visual` roda; não crie nada quando `SIM.tela===false`. Efeito nunca sorteia com `rnd()`.
+
+Para uma cena de ação que vai ser filmada (um resgate, um confronto): decida o resultado no dia (com `rnd()`), marque a hora em `e`, e faça o trecho virar momento decisivo em `rapidoAte`. Quem participa fica parado no lugar pelo gancho `agir(p,dt,e)` (devolva `true`), e o que acontece minuto a minuto vai no gancho `passo(e)`, que roda a cada passo de tempo; chame o mesmo `passo` dentro de `dia` pra que o modo rápido também resolva.
+
 A mesma semente repete a mesma história: o sorteio da simulação (`rnd`) é separado do sorteio visual (câmera e carros). Por isso, **dentro dos cartuchos, nunca use `Math.random`**. E nunca chame `rnd()` dentro da comparação de um `sort`: sorteie a nota de cada item antes (`const nota=new Map(lista.map(p=>[p,p.fe+rnd()*20]))`) e ordene por ela (`lista.sort((a,b)=>nota.get(b)-nota.get(a))`).

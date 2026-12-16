@@ -155,6 +155,11 @@ Atalhos com `npm`: `npm start` (servidor), `npm run testar -- <cenário> 10a`, `
    http://localhost:2800/#cenario=meteoro_aviso&semente=8&pop=1000&controle=1   (a gêmea)
    ```
    Use **velocidades de 1 dia/s pra cima**. No momento decisivo a cidade desacelera sozinha ("MOMENTO DECISIVO") e depois volta a acelerar, e a tela repete o que os scripts calcularam. Para closes, pause (Espaço), gire a câmera e use "Seguir alguém".
+3. **Gravar sozinho**: descreva as cenas num `cenas.json` (dia, hora, velocidade, câmera, quem seguir, legenda e, se tiver, o áudio da narração) e rode:
+   ```bash
+   node scripts/gravar.js resultados/videos/<nome>/cenas.json
+   ```
+   Ele grava sem abrir janela (usa a placa de vídeo, o computador continua livre), põe a legenda uma frase de cada vez e junta tudo em `video.mp4`. O formato está em [`roteiro.md`](.claude/skills/mini-cidade/references/roteiro.md#gravar-sozinho-scriptsgravarjs). Precisa do `ffmpeg` instalado.
 
 ---
 
@@ -179,6 +184,8 @@ Atalhos com `npm`: `npm start` (servidor), `npm run testar -- <cenário> 10a`, `
 Instalado em `cartuchos/`:
 - **Meteoro com 10 anos de aviso** (`meteoro_aviso`), formato "aviso com prazo": todos sabem a data; a crença cai com o tempo, sobe com um falso profeta, despenca com um alarme falso e volta quando um pedaço cai antes. Há abrigos de quintal, um bunker particular com vagas cada vez mais caras, um bunker público que só sai se o prefeito eleito prometer, lista de prioridade, gastança do fim do mundo e festa na praça.
 - **Renda básica por 10 anos** (`renda_basica`), formato "regra nova por anos, com cidade gêmea": cada adulto recebe R$ 600 por mês, pagos por um imposto sobre os salários. Uns largam o emprego, outros voltam a estudar ou abrem um negócio; quem mais paga pode ir embora; candidatos prometem aumentar ou acabar com a renda; e o boato de que "ninguém mais trabalha" corre bem mais rápido que a realidade. Calibrado com os experimentos da Finlândia, de Stockton, do Alasca e do Quênia.
+
+- **Superpoderes e imortal** (`super_imortal`), formato "uma vida acompanhada": uma pessoa comum acorda com superforça, voo, visão de calor e para de envelhecer. Em 50 anos, ela vira heroína, justiceira, vilã ou some? Na gêmea, a mesma pessoa nunca ganha poder. Tem resgate voando com as vítimas no colo, fogo e fumaça, visão de calor, extorsão e confronto na praça, tudo visível na tela. Nas 10 cidades do teste, 6 viraram vilões; nas 4 em que ele continuou herói, morreu quase 6 vezes menos gente em desastres do que na gêmea.
 
 Na skill (`.claude/skills/mini-cidade/references/exemplos/`), pra copiar para `cartuchos/` e ligar no `index.html`:
 - **Peste negra** com dados históricos, ratos de casa em casa e época medieval;
@@ -209,11 +216,13 @@ mini-cidade/
 ├── cartuchos/
 │   ├── _modelo.js              esqueleto comentado de um evento
 │   ├── meteoro_aviso.js        experimento completo: aviso com prazo
-│   └── renda_basica.js         experimento completo: regra nova por 10 anos
+│   ├── renda_basica.js         experimento completo: regra nova por 10 anos
+│   └── super_imortal.js        experimento completo: uma vida com superpoderes por 50 anos
 ├── scripts/
 │   ├── testar.js               uma cidade, rápido, sem tela
 │   ├── rodadas.js              10 cidades + cidades gêmeas, tabela e dossiês
 │   ├── verificar.js            confere um cartucho (semente, link da tela, o que o vídeo precisa)
+│   ├── gravar.js               grava o vídeo a partir de uma lista de cenas (sem abrir janela)
 │   └── _motor.js               ajudante dos scripts (liga o servidor se precisar)
 ├── package.json                npm install (Playwright) e atalhos npm run
 ├── docs/                       imagens deste README

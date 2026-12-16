@@ -93,3 +93,25 @@ Tamanho: 1.700 a 2.100 palavras dão 12 a 14 minutos.
 - Use **só velocidades de 1 dia/s pra cima** até o momento decisivo. Ali a cidade desacelera sozinha ("MOMENTO DECISIVO") e depois volta a acelerar. Desse jeito a tela repete exatamente o que os scripts calcularam.
 - Velocidades em minutos (2 min/s, 20 min/s, 1 h/s) fora do momento decisivo mudam a história dali pra frente. Para closes, **pause** (Espaço), gire a câmera, use "Seguir alguém" e grave: pausado, nada muda.
 - "H" esconde a interface. Nos vídeos do canal a interface aparece, então normalmente deixe ligada.
+
+## Gravar sozinho (scripts/gravar.js)
+
+Grava o vídeo sem abrir janela (usa a placa de vídeo, a máquina continua livre) a partir de uma lista de cenas:
+
+```
+node scripts/gravar.js resultados/videos/<nome>/cenas.json
+```
+
+```json
+{ "cenario":"super_imortal", "semente":2, "pop":1000, "params":{}, "largura":1280, "altura":720, "fps":30, "saida":".",
+  "cenas":[
+    {"dia":3, "hora":7.8, "segundos":8, "velocidade":"2min", "camera":"seguir", "papel":"A super", "zoom":22, "altura":.7,
+     "legenda":"Frases da narração. Uma de cada vez na tela.", "audio":"narracao/01.mp3"} ] }
+```
+
+- Cada cena recomeça a cidade com a mesma semente, roda rápido até o dia e grava a partir da `hora` (7.5 = 7h30). Prefira `"data":"24/12/2051"` (a data do marco no dossiê) a `"dia"`: o calendário da cidade não tem 29 de fevereiro, então contar dias pelo calendário de verdade erra alguns dias depois de décadas.
+- Em velocidade de dias, comece **3 dias antes** do marco: ele aparece perto de 1,5 s de cena (o gravador aquece 1,5 s antes de gravar).
+- `velocidade`: `2min`, `20min`, `1h`, `5h`, `1dia`, `1mes`, `1ano`, ou qualquer valor em minutos por segundo, como `6min` (bom pra cenas de ação dentro de um momento decisivo: 3 passos de 2 min por segundo). `camera`: `seguir` (com `papel`, igual ao personagem-chave, ou `id`), `cinema` ou `geral`. `zoom` é a distância da câmera e `altura` o ângulo (0.3 rasante, 1.2 de cima).
+- A cena bate com o relatório quando começa num dia inteiro rodado rápido e grava em velocidade de dias, ou quando cai num **momento decisivo** (`rapidoAte`). Por isso, um evento que vai ser filmado de perto deve marcar esse trecho como momento decisivo.
+- Com `audio`, a cena dura o tempo da narração (no mínimo `segundos`). Sem áudio, sai muda, só com a legenda. No fim tudo vira `video.mp4` na pasta `saida`.
+- Velocidade: uns 2 a 4 segundos de trabalho por segundo de vídeo (720p, 30 fps).

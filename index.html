@@ -244,7 +244,8 @@ function stamp(){const d=Math.floor(S.t/1440),m=Math.floor(S.t%1440),hm=`${pad(M
 const hh=()=>(S.t%1440)/60,night=()=>{const h=hh();return h>=20||h<5};
 let logDirty=true;function log(txt){S.logs.unshift({s:stamp(),txt});if(S.logs.length>3000)S.logs.pop();logDirty=true}
 function mem(p,txt){const st=stamp();p.mem.unshift(st+' · '+txt);if(p.mem.length>5)p.mem.pop();if(p.tl){p.tl.push({s:st,txt});if(p.tl.length>400)p.tl.shift()}}
-let capT=0;function caption(txt,col='#ffb347'){const c=$('#cap');c.textContent=txt;c.style.color=col;c.classList.add('on');if(S.marcos)S.marcos.push({s:stamp(),txt,c:col});clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('on'),2600)}
+let capT=0;function caption(txt,col='#ffb347'){const c=$('#cap');c.textContent=txt;c.style.color=col;c.classList.add('on');if(S.marcos)S.marcos.push({s:stamp(),txt,c:col});clearTimeout(capT);if(window.SIM&&SIM.gravando)capFim=SIM._agora+2600;else capT=setTimeout(()=>c.classList.remove('on'),2600)}
+let capFim=0; // no gravador o letreiro some pelo tempo do vídeo, não pelo relógio
 function marco(txt,col='#ffd166'){if(S.marcos)S.marcos.push({s:stamp(),txt,c:col});log(txt)} // vira marco no painel e no roteiro, sem letreiro na tela
 
 /* =========================================================
@@ -320,6 +321,10 @@ function person(id){
 
 /* ================= rotina e movimento ================= */
 const pos=p=>p.inside&&p.at?p.at.door:p;
+// desenho suave: no momento decisivo a cidade anda de 2 em 2 min; a tela desliza entre o passo anterior e o atual
+let LERP=1;const posV=p=>{if(p.inside&&p.at)return p.at.door;if(LERP<1&&p._px!=null)return{x:p._px+(p.x-p._px)*LERP,y:p._py+(p.y-p._py)*LERP};return p};
+const altV=p=>LERP<1&&p._pa!=null?p._pa+((p._alt||0)-p._pa)*LERP:(p._alt||0);
+function snapVis(){for(const p of S.people){p._px=p.x;p._py=p.y;p._pa=p._alt||0}}
 const d2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
 function want(p){
  if(p.preso>S.t)return'cadeia';
@@ -765,8 +770,8 @@ function drawPeople(now){
  for(let i=0;i<n;i++){const p=S.people[i];
   if(!p.alive||p.fled||p.inside){if(p._vis!==false){p._vis=false;PM.spr.setMatrixAt(i,_zero);PM.blob.setMatrixAt(i,_zero)}continue}
   p._vis=true;const bob=p.moving?Math.abs(Math.sin(now/110+i))*.03:0,sc=p.age<3?.45:p.age<13?.72:1;
-  dummy.position.set(X(p.x)+((i*7)%5-2)*.07,.06+bob,Z(p.y)+((i*3)%5-2)*.07);dummy.rotation.set(0,0,0);dummy.scale.setScalar(sc);dummy.updateMatrix();PM.spr.setMatrixAt(i,dummy.matrix);
-  dummy.position.y=.07;dummy.updateMatrix();PM.blob.setMatrixAt(i,dummy.matrix);
+  const alt=altV(p),q=posV(p);dummy.position.set(X(q.x)+((i*7)%5-2)*.07,.06+bob+alt,Z(q.y)+((i*3)%5-2)*.07);dummy.rotation.set(0,0,0);dummy.scale.setScalar(sc);dummy.updateMatrix();PM.spr.setMatrixAt(i,dummy.matrix);
+  dummy.position.y=.07;dummy.updateMatrix();PM.blob.setMatrixAt(i,dummy.matrix); // a sombra fica no chão
   const fr=p.moving||p.zumbi?Math.floor(now/170+i)%2:0,idx=i*2+fr;aCell.setXY(i,(idx%ACOLS)*CW/AW,1-(Math.floor(idx/ACOLS)+1)*CH/AH);
   const c=showState?(hook('cor',p)??0xf2efe6):(p.vamp?0x2a1a3a:p.zumbi?0x55603a:p.shirt);if(p._c!==c){p._c=c;_c.set(c);aShirt.setXYZ(i,_c.r,_c.g,_c.b);dS=true}
   const hc=hook('cabeca',p)??p.skin;if(p._h!==hc){p._h=hc;_c.set(hc);aSkin.setXYZ(i,_c.r,_c.g,_c.b);dK=true}
@@ -832,7 +837,7 @@ function camGoal(now){
  const idle=now-lastInput>4000;
  if(cam.mode=='geral'){cam.tx=0;cam.tz=0;cam.ty=0;if(idle){cam.rad=105;cam.el=1.1;cam.th+=.0006}}
  else if(cam.mode=='cinema'){if(now>poiT){poiT=now+12000;const b=vpick(S.builds.filter(b=>!b.ruin));cam.tx=X(b.cx);cam.tz=Z(b.cy);if(idle){cam.rad=22+Math.random()*22;cam.el=.42+Math.random()*.35}}if(idle)cam.th+=.0012}
- else if(cam.mode=='seguir'&&follow){const q=pos(follow);cam.tx=X(q.x);cam.tz=Z(q.y);cam.ty=.45;if(idle){cam.rad=Math.max(4,Math.min(cam.rad,12));cam.th+=.0012}}
+ else if(cam.mode=='seguir'&&follow){const q=posV(follow);cam.tx=X(q.x);cam.tz=Z(q.y);cam.ty=.45+altV(follow);if(idle){cam.rad=Math.max(4,Math.min(cam.rad,cam.radMax||12));cam.th+=.0012}}
  const k=.05;for(const key of['th','el','rad','tx','tz','ty'])cur[key]+=(cam[key]-cur[key])*(key=='tx'||key=='tz'?.08:k);
  const sx=shake>0?(Math.random()-.5)*shake:0;shake=Math.max(0,shake-.015);
  camera.position.set(cur.tx+Math.cos(cur.el)*Math.sin(cur.th)*cur.rad+sx,cur.ty+Math.sin(cur.el)*cur.rad,cur.tz+Math.cos(cur.el)*Math.cos(cur.th)*cur.rad);
@@ -857,7 +862,7 @@ const labelsEl=$('#labels');const STARC=['#ffd166','#7bdff2','#b8f2a6','#ff8fab'
 const LB=new Map();
 function lbl(id,cls){let d=LB.get(id);if(!d){d=document.createElement('div');d.className='lb '+cls;labelsEl.appendChild(d);LB.set(id,d)}d._seen=true;return d}
 function mkLabels(){labelsEl.innerHTML='';LB.clear();const pin=document.createElement('div');pin.className='lb pin';pin.hidden=true;labelsEl.appendChild(pin);VIS.pin=pin}
-function placeLb(d,p,html,c){if(!p.alive||p.fled){d.hidden=true;return}const q=pos(p),s=scr(q.x,q.y,p.inside?1.6:.88);if(!s){d.hidden=true;return}d.hidden=false;d.style.left=s.x+'px';d.style.top=s.y+'px';d.style.opacity=p.inside?.6:1;d.style.transform=p==follow?'translate(-50%,-100%) scale(1.15)':'';if(d._h!==html){d._h=html;d.innerHTML=html;d.style.color=c;d.onclick=()=>setFollow(p,true)}}
+function placeLb(d,p,html,c){if(!p.alive||p.fled){d.hidden=true;return}const q=posV(p),s=scr(q.x,q.y,(p.inside?1.6:.88)+(p.inside?0:altV(p)));if(!s){d.hidden=true;return}d.hidden=false;d.style.left=s.x+'px';d.style.top=s.y+'px';d.style.opacity=p.inside?.6:1;d.style.transform=p==follow?'translate(-50%,-100%) scale(1.15)':'';if(d._h!==html){d._h=html;d.innerHTML=html;d.style.color=c;d.onclick=()=>setFollow(p,true)}}
 let bubT='';
 function drawLabels(){
  const bb=$('#bub');if(follow&&follow.alive&&!follow.fled){const q=pos(follow),s=scr(q.x,q.y,follow.inside?2.6:1.55);bb.hidden=!s;if(s){bb.style.left=s.x+'px';bb.style.top=s.y+'px';const t=thought(follow);if(t!==bubT){bubT=t;bb.textContent=t;bb.classList.add('pop');setTimeout(()=>bb.classList.remove('pop'),250)}}}else bb.hidden=true;
@@ -1078,21 +1083,27 @@ function light(){
 let last=performance.now(),fr=0,autoRapido=0;
 function emCritico(){let m=Infinity;for(const e of S.evs){const v=e.def.rapidoAte&&e.def.rapidoAte(e);if(v!=null&&v<m)m=v}return S.t>=m}
 function frame(now){
- if(window.SIM&&SIM.tela===false){last=now;requestAnimationFrame(frame);return} // scripts desligam a tela pra rodar mais rápido
- const rdt=Math.min(.1,(now-last)/1000);last=now;const sp=SPEEDS[speedI];
+ if(window.SIM&&(SIM.tela===false||SIM.gravando)){last=now;requestAnimationFrame(frame);return} // scripts desligam a tela; o gravador avança quadro a quadro
+ const rdt=Math.min(.1,(now-last)/1000);last=now;tick(rdt,now);requestAnimationFrame(frame)}
+function tick(rdt,now){const sp=SPEEDS[speedI];
  const critico=emCritico();
  if(autoRapido&&!critico&&sp.m){setSpeed(autoRapido);autoRapido=0} // acabou o momento decisivo: volta pra velocidade rápida de antes (igual aos scripts)
- else if(sp.m){if(critico){acc+=sp.m*rdt*60;while(acc>=2&&emCritico()){acc-=2;step(2)}} // momento decisivo: passos fixos de 2 min, iguais aos dos scripts (a mesma semente repete a mesma história)
-  else{let dt=sp.m*rdt*60;const n=Math.max(1,Math.ceil(dt));for(let i=0;i<n;i++)step(dt/n)}}
- else if(sp.c){
+ else if(sp.m){if(critico){acc+=sp.m*rdt*60;while(acc>=2&&emCritico()){acc-=2;snapVis();step(2)}LERP=Math.min(1,acc/2)} // momento decisivo: passos fixos de 2 min, iguais aos dos scripts (a mesma semente repete a mesma história)
+  else{LERP=1;let dt=sp.m*rdt*60;const n=Math.max(1,Math.ceil(dt));for(let i=0;i<n;i++)step(dt/n)}}
+ else if(sp.c){LERP=1;
   if(critico){autoRapido=speedI;setSpeed(3);caption('MOMENTO DECISIVO','#ffffff')}
   else{acc+=sp.c*rdt;while(acc>=1){acc-=1;dayStep();park2home();if(emCritico())break}}}
  light();drawPeople(now);if(sp.m||sp.c)drawCars(rdt*Math.min(1,(sp.m||5)*3));for(const e of S.evs)e.def.visual&&e.def.visual(e,now);VIS.tick(now);
  camGoal(now);renderer.render(scene,camera);drawLabels();
+ if(capFim&&now>=capFim){$('#cap').classList.remove('on');capFim=0}
  if(++fr%10==0)renderHUD();
- requestAnimationFrame(frame);
 }
-const API={S,rnd,ri,pick,clamp,bell,mem,log,kill,caption,marco,addKey,herdeiro,SAL,salario:p=>p.work&&(p.work.type!="escola"||p.job=="professor(a)")?(SAL[p.work.type]||120)*(.6+p.hab/125):0,pos,d2,hh,night,dur,stamp,data,ano:anoDe,fmtR,feliz:mood,amigos,GOV,LEIS,VIS,W,H,B,COLS,ROWS,SPD,FH,SL,X,Z,THREE,scene,vr,isKey,seguir:p=>setFollow(p,true),lugar:k=>k=='praca'?plaza:k=='parque'?park:k=='prefeitura'?S.pref:S.delegacia};
+// gravador (scripts/gravar.js): quadros com tempo fixo, câmera e velocidade escolhidas pelo roteiro de cenas
+const VEL={'pausa':0,'2min':1,'20min':2,'1h':3,'5h':4,'1dia':5,'1mes':6,'1ano':7};
+function quadros(n,fps){SIM.gravando=true;for(let i=0;i<n;i++){SIM._agora=(SIM._agora||1e6)+1000/fps;tick(1/fps,SIM._agora)}}
+function cameraVideo(modo,o={}){lastInput=0;poiT=0;if(modo=='seguir'){const p=o.id!=null?S.people[o.id]:S.keys.find(k=>k.role==o.papel)?.p;if(p)setFollow(p,true)}else{cam.mode=modo;setFollow(null)}
+ cam.radMax=o.rad||0;if(o.rad)cam.rad=o.rad;if(o.el)cam.el=o.el;markCam()}
+const API={S,rnd,ri,pick,clamp,bell,mem,log,kill,caption,marco,addKey,herdeiro,SAL,salario:p=>p.work&&(p.work.type!="escola"||p.job=="professor(a)")?(SAL[p.work.type]||120)*(.6+p.hab/125):0,pos,posV,altV,d2,hh,night,dur,stamp,data,ano:anoDe,fmtR,feliz:mood,amigos,GOV,LEIS,VIS,W,H,B,COLS,ROWS,SPD,FH,SL,X,Z,THREE,scene,vr,isKey,seguir:p=>setFollow(p,true),lugar:k=>k=='praca'?plaza:k=='parque'?park:k=='prefeitura'?S.pref:S.delegacia};
 /* ---- rodar sem olhar a tela (scripts/testar.js e scripts/rodadas.js) ---- */
 function cfgPadrao(d,extra){const c={};if(d)for(const p of d.params)c[p.id]=p.tipo=='tempo'?p.val*(p.un||1440):p.val;for(const k in extra||{}){const p=d&&d.params.find(x=>x.id==k);c[k]=p&&p.tipo=='tempo'?extra[k]*(p.un||1440):extra[k]}return c}
 function avancar(dias){const fim=S.t+dias*1440;
@@ -1111,6 +1122,7 @@ function dossie(){const r=resultado();r.marcos=S.marcos;r.prefeitura=S.gov?S.gov
 window.SIM={api:API,eventos:EVENTOS,
  nova(cen,cfg,seed,pop){const d=EVENTOS[cen];novaSimulacao(d?cen:'cidade',d?cfgPadrao(d,cfg):null,seed,pop||1000);setSpeed(0);return{semente:S.seed,pessoas:S.people.length}},
  avancar(dias){avancar(dias);renderHUD();return Math.floor(S.t/1440)},
+ quadros(n=1,fps=30){quadros(n,fps)},critico:()=>emCritico(),camera:cameraVideo,velocidade(v){const m=String(v).match(/^(\d+(?:\.\d+)?)min$/);if(!(v in VEL)&&m){SPEEDS[8]={l:v,m:+m[1]/60};setSpeed(8);return}setSpeed(VEL[v]??+v)},hud(){renderHUD()},
  resultado,dossie,
  registrar(id,fab){const d=fab(API);d.id=id;EVENTOS[id]=d;if(window.SIM._ok)popularSelects()},
  iniciar(){window.SIM._ok=true;popularSelects();painelEventos();
@@ -1126,4 +1138,5 @@ window.SIM={api:API,eventos:EVENTOS,
 <!-- CARTUCHOS: um <script src="cartuchos/ID.js"></script> por evento, sempre antes de SIM.iniciar() -->
 <script src="cartuchos/meteoro_aviso.js"></script>
 <script src="cartuchos/renda_basica.js"></script>
+<script src="cartuchos/super_imortal.js"></script>
 <script>SIM.iniciar()</script>
