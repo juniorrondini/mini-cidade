@@ -160,6 +160,7 @@ Atalhos com `npm`: `npm start` (servidor), `npm run testar -- <cenário> 10a`, `
    node scripts/gravar.js resultados/videos/<nome>/cenas.json
    ```
    Ele grava sem abrir janela (usa a placa de vídeo, o computador continua livre), põe a legenda uma frase de cada vez e junta tudo em `video.mp4`. O formato está em [`roteiro.md`](.claude/skills/mini-cidade/references/roteiro.md#gravar-sozinho-scriptsgravarjs). Precisa do `ffmpeg` instalado.
+4. **Narração**: com o plugin da ElevenLabs conectado (`/mcp` → elevenlabs → login), peça ao Claude "narre o vídeo": ele gera a fala de cada cena na sua conta e grava de novo com o áudio. Sem ElevenLabs, `node scripts/narrar.js resultados/videos/<nome>/cenas.json` usa a voz do Windows, que é grátis.
 
 ---
 
@@ -223,6 +224,7 @@ mini-cidade/
 │   ├── rodadas.js              10 cidades + cidades gêmeas, tabela e dossiês
 │   ├── verificar.js            confere um cartucho (semente, link da tela, o que o vídeo precisa)
 │   ├── gravar.js               grava o vídeo a partir de uma lista de cenas (sem abrir janela)
+│   ├── narrar.js               narra as legendas com a voz do Windows
 │   └── _motor.js               ajudante dos scripts (liga o servidor se precisar)
 ├── package.json                npm install (Playwright) e atalhos npm run
 ├── docs/                       imagens deste README

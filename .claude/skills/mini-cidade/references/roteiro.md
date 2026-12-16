@@ -115,3 +115,9 @@ node scripts/gravar.js resultados/videos/<nome>/cenas.json
 - A cena bate com o relatório quando começa num dia inteiro rodado rápido e grava em velocidade de dias, ou quando cai num **momento decisivo** (`rapidoAte`). Por isso, um evento que vai ser filmado de perto deve marcar esse trecho como momento decisivo.
 - Com `audio`, a cena dura o tempo da narração (no mínimo `segundos`). Sem áudio, sai muda, só com a legenda. No fim tudo vira `video.mp4` na pasta `saida`.
 - Velocidade: uns 2 a 4 segundos de trabalho por segundo de vídeo (720p, 30 fps).
+
+### Narração
+
+- **ElevenLabs** (melhor voz; precisa do plugin `elevenlabs` conectado com `/mcp`): gere a fala de cada cena com `creative_generate_speech` (uma geração por cena, `generations_count: 1`, modelo `eleven_multilingual_v2`, a voz escolhida pelo usuário ou uma pt-BR de `creative_list_voices`). Antes, calcule o custo com `estimate_only` (cerca de 1 crédito por letra) e confira o saldo com `account_get_usage`. Baixe cada `download_url` para `narracao-eleven/01.mp3`, `02.mp3`... ao lado do `cenas.json` e ponha `"audio"` em cada cena.
+- **Voz do Windows** (grátis, sem internet, mais robótica): `node scripts/narrar.js <cenas.json>` narra as legendas com a voz "Maria" e liga os áudios às cenas.
+- Depois é só rodar `node scripts/gravar.js <cenas.json>`: cada cena dura o tempo da fala (ou `segundos`, se for maior). Deixe `segundos` grande o bastante para a ação da cena acontecer.
