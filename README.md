@@ -58,11 +58,11 @@ O projeto vem com uma **skill para o Claude Code**: você pede o experimento em 
 4. Abra **http://localhost:2800** (a cidade) e, se quiser, **http://localhost:2800/#painel** em outra janela (o painel, sincronizado).
 5. No botão de controles (canto inferior direito), escolha um cenário, a população e clique em **Começar do zero com esse cenário**.
 
-Para os scripts de teste e de 10 rodadas, instale também o Playwright (uma vez):
+Para os scripts de teste, de verificação e de 10 rodadas, instale as dependências (uma vez; baixa o Playwright e um navegador invisível):
 ```bash
-npm i -D playwright
-npx playwright install chromium
+npm install
 ```
+Os scripts ligam o servidor sozinhos se ele não estiver rodando.
 
 ---
 
@@ -74,10 +74,11 @@ Exemplos de pedidos:
 - "Quero o vídeo **Eu avisei 1.000 pessoas que a água da cidade vai acabar em 28 anos**, com dados reais."
 - "Solte **1 vampiro numa cidade de 1.000 pessoas** e deixe a cidade descobrir sozinha o que funciona contra ele."
 - "**Proíba o celular** por 10 anos e compare com a cidade gêmea: felicidade, crimes e ansiedade dos jovens."
+- "Dê **R$ 1.000 por mês** pra cada adulto em vez de R$ 600 e veja se a renda sobrevive às eleições."
 - "Acompanhe **1 morador imortal** por 500 anos."
 - "Escreva o **roteiro** do meteoro com as 10 cidades."
 
-O que o Claude faz: pesquisa os números e os fatos de apoio (com fonte), escreve o cartucho, liga no `index.html`, testa, calibra até o resultado bater com o dado real e te mostra a tabela das 10 cidades e as viradas de uma delas.
+O que o Claude faz: pesquisa os números e os fatos de apoio (com fonte), escreve o cartucho, liga no `index.html`, confere com o verificador, calibra até o resultado bater com o dado real e te mostra a tabela das 10 cidades e as viradas de uma delas.
 
 ---
 
@@ -111,6 +112,21 @@ crenca_final                      94,3   93 (9) – 95 (4)                     0
 ano_inicio_bunker                  2,8   1 (2) – 8 (1)                       0   10 de 10
 ```
 
+E a renda básica, no mesmo formato (10 anos, 1.000 pessoas, cerca de 1 minuto e meio):
+
+```
+Renda básica por 10 anos · 10 cidades · 3650 dias · 1000 pessoas · com cidade gêmea (sem a intervenção)
+
+número                                       média   menor–maior (semente)           gêmea   com > gêmea
+★ trabalhando_pct                             92,9   90,8 (10) – 94,5 (7)             93,7   4 de 10
+endividados_pct                               18,1   13,6 (8) – 23,2 (9)              24,2   0 de 10
+negocios_abertos                              18,9   12 (8) – 27 (5)                   6,6   10 de 10
+parados_pela_renda_pct                         1,7   1,1 (3) – 2,4 (9)                   0   10 de 10
+acham_que_pararam_pct                         32,7   26 (8) – 42 (9)                     0   10 de 10
+crimes                                     2.029,5   1.935 (5) – 2.167 (7)         2.198,2   0 de 10
+```
+Quase ninguém parou de trabalhar (como na Finlândia, em Stockton e no Alasca), mas a cidade acha que um terço parou.
+
 Tudo fica salvo em `resultados/<cenário>-<data>/`: `resumo.json` com os números de todas as cidades e um **dossiê** por cidade (`rodada-N.json` e `gemea-N.json`) com as viradas em ordem, a linha do tempo de cada personagem, as eleições e os logs.
 
 Para uma cidade só (teste rápido):
@@ -119,6 +135,14 @@ node scripts/testar.js meteoro_aviso 11a 1        # semente 1
 node scripts/testar.js meteoro_aviso 11a 1 --gemea
 node scripts/testar.js cidade 30a                 # a cidade sem evento, 30 anos
 ```
+
+Para conferir um cartucho antes de gravar:
+```bash
+node scripts/verificar.js renda_basica 2a
+```
+Ele procura `Math.random` e sorteios dentro de ordenações e roda a mesma semente duas vezes e pelo link da tela (os três resultados têm que ser idênticos). Também confere se o cartucho tem o que um vídeo precisa (cidade gêmea, manchete, legenda, barra, curva, personagens, marcos) e mostra a manchete ao lado da gêmea.
+
+Atalhos com `npm`: `npm start` (servidor), `npm run testar -- <cenário> 10a`, `npm run rodadas -- <cenário> 10a 10`, `npm run verificar -- <cenário>`.
 
 ---
 
@@ -153,7 +177,8 @@ node scripts/testar.js cidade 30a                 # a cidade sem evento, 30 anos
 ## Experimentos prontos
 
 Instalado em `cartuchos/`:
-- **Meteoro com 10 anos de aviso** (`meteoro_aviso`): todos sabem a data; a crença cai com o tempo, sobe com um falso profeta, despenca com um alarme falso e volta quando um pedaço cai antes. Há abrigos de quintal, um bunker particular com vagas cada vez mais caras, um bunker público que só sai se o prefeito eleito prometer, lista de prioridade, gastança do fim do mundo e festa na praça.
+- **Meteoro com 10 anos de aviso** (`meteoro_aviso`), formato "aviso com prazo": todos sabem a data; a crença cai com o tempo, sobe com um falso profeta, despenca com um alarme falso e volta quando um pedaço cai antes. Há abrigos de quintal, um bunker particular com vagas cada vez mais caras, um bunker público que só sai se o prefeito eleito prometer, lista de prioridade, gastança do fim do mundo e festa na praça.
+- **Renda básica por 10 anos** (`renda_basica`), formato "regra nova por anos, com cidade gêmea": cada adulto recebe R$ 600 por mês, pagos por um imposto sobre os salários. Uns largam o emprego, outros voltam a estudar ou abrem um negócio; quem mais paga pode ir embora; candidatos prometem aumentar ou acabar com a renda; e o boato de que "ninguém mais trabalha" corre bem mais rápido que a realidade. Calibrado com os experimentos da Finlândia, de Stockton, do Alasca e do Quênia.
 
 Na skill (`.claude/skills/mini-cidade/references/exemplos/`), pra copiar para `cartuchos/` e ligar no `index.html`:
 - **Peste negra** com dados históricos, ratos de casa em casa e época medieval;
@@ -171,7 +196,7 @@ Na skill (`.claude/skills/mini-cidade/references/exemplos/`), pra copiar para `c
 - **Motor** (`index.html`): Three.js no navegador, sem servidor de IA. Rotina em passos de minutos; no modo rápido, um dia por passo. `vida()` cuida de idade, namoro, filhos, economia, crimes e política uma vez por dia.
 - **Sorteios reproduzíveis**: cada cidade nasce de uma semente. A mesma semente repete a mesma história; câmera e carros usam um sorteio separado, que não interfere.
 - **Cartuchos**: `SIM.registrar('id', api => ({ ...ganchos }))`. Os principais ganchos são `inicio`, `querer`, `conversa`, `dia`, `crise`, `plataforma`/`voto` (eleições), `legenda`/`barra`/`stats` (tela), `serie` (gráfico), `resumo` (números para comparar) e `rapidoAte` (momento decisivo). A referência completa está em [`.claude/skills/mini-cidade/references/api.md`](.claude/skills/mini-cidade/references/api.md) e o esqueleto comentado em [`cartuchos/_modelo.js`](cartuchos/_modelo.js).
-- **Scripts**: `SIM.nova`, `SIM.avancar`, `SIM.resultado` e `SIM.dossie` rodam a cidade sem desenhar a tela. Um ano de cidade com 1.000 pessoas leva menos de 1 segundo.
+- **Scripts**: `SIM.nova`, `SIM.avancar`, `SIM.resultado` e `SIM.dossie` rodam a cidade sem desenhar a tela. Um ano de cidade com 1.000 pessoas leva cerca de 1 segundo. A tela, em velocidades de 1 dia/s pra cima, conta exatamente a mesma história.
 
 ---
 
@@ -183,11 +208,14 @@ mini-cidade/
 ├── serve.js                    servidor local (porta 2800)
 ├── cartuchos/
 │   ├── _modelo.js              esqueleto comentado de um evento
-│   └── meteoro_aviso.js        experimento completo no formato de vídeo
+│   ├── meteoro_aviso.js        experimento completo: aviso com prazo
+│   └── renda_basica.js         experimento completo: regra nova por 10 anos
 ├── scripts/
 │   ├── testar.js               uma cidade, rápido, sem tela
 │   ├── rodadas.js              10 cidades + cidades gêmeas, tabela e dossiês
-│   └── _motor.js               ajudante dos dois scripts
+│   ├── verificar.js            confere um cartucho (semente, link da tela, o que o vídeo precisa)
+│   └── _motor.js               ajudante dos scripts (liga o servidor se precisar)
+├── package.json                npm install (Playwright) e atalhos npm run
 ├── docs/                       imagens deste README
 ├── resultados/                 saída do rodadas.js (fora do git)
 └── .claude/skills/mini-cidade/
@@ -197,7 +225,7 @@ mini-cidade/
         ├── roteiro.md          das 10 cidades ao roteiro e à lista de cenas
         ├── api.md              ganchos e funções dos cartuchos
         ├── dados-reais.md      números reais e efeitos de comportamento em regras
-        └── exemplos/           8 cartuchos testados
+        └── exemplos/           9 cartuchos testados
 ```
 
 ---

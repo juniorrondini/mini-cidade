@@ -1,0 +1,16 @@
+{
+  "name": "mini-cidade",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulador de cidade 3D para vídeos de experimento social: moradores com personalidade sorteada, eventos em cartuchos, 10 rodadas com cidade gêmea e roteiro.",
+  "scripts": {
+    "start": "node serve.js",
+    "testar": "node scripts/testar.js",
+    "rodadas": "node scripts/rodadas.js",
+    "verificar": "node scripts/verificar.js",
+    "postinstall": "playwright install chromium"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

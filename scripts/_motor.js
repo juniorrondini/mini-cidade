@@ -1,6 +1,7 @@
 // Ajudante dos scripts: abre a cidade num navegador invisível e roda sem desenhar a tela.
-// Precisa do servidor (node serve.js) e do Playwright (npm i -D playwright && npx playwright install chromium).
-const {chromium}=require('playwright');
+// Precisa do Playwright (npm install, uma vez). Se o servidor (node serve.js) não estiver rodando, liga um sozinho.
+let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Falta o Playwright. Na pasta do projeto, rode uma vez:  npm install');process.exit(1)}
+const http=require('http');
 const PORT=process.env.PORT||2800;
 
 // "30" = 30 dias, "10a" = 10 anos, "6m" = 6 meses
@@ -15,11 +16,16 @@ function lerArgs(argv){const pos=[],op={p:{}};
   else pos.push(a)}
  return{pos,op}}
 
+// o servidor já está no ar? se não, liga o serve.js aqui mesmo (e ele desliga quando o script termina)
+const noAr=()=>new Promise(r=>{const q=http.get(`http://localhost:${PORT}/`,res=>{res.resume();r(true)});q.on('error',()=>r(false));q.setTimeout(1500,()=>{q.destroy();r(false)})});
+async function servidor(){if(await noAr())return;const sv=require('../serve.js');await new Promise((r,j)=>{sv.once('error',j);sv.listen(PORT,r)});sv.unref()}
+
 async function abrir(){
- const browser=await chromium.launch();
+ await servidor();
+ let browser;try{browser=await chromium.launch()}catch(e){console.error('Falta o navegador do Playwright. Rode uma vez:  npx playwright install chromium');process.exit(1)}
  const erros=[];
  async function pagina(){const page=await browser.newPage();page.on('pageerror',e=>erros.push(e.message));
-  await page.goto(`http://localhost:${PORT}/`).catch(()=>{throw new Error(`Não achei a cidade em http://localhost:${PORT}. Rode "node serve.js" antes.`)});
+  await page.goto(`http://localhost:${PORT}/`).catch(()=>{throw new Error(`Não achei a cidade em http://localhost:${PORT}. Confira se outra coisa está usando a porta ${PORT}.`)});
   await page.waitForFunction(()=>window.SIM&&SIM._ok&&!document.querySelector('#loading'),null,{timeout:60000});
   await page.evaluate(()=>{SIM.tela=false});return page}
  return{browser,erros,pagina}}

@@ -1092,14 +1092,14 @@ function frame(now){
  if(++fr%10==0)renderHUD();
  requestAnimationFrame(frame);
 }
-const API={S,rnd,ri,pick,clamp,bell,mem,log,kill,caption,marco,addKey,herdeiro,pos,d2,hh,night,dur,stamp,data,ano:anoDe,fmtR,feliz:mood,amigos,GOV,LEIS,VIS,W,H,B,COLS,ROWS,SPD,FH,SL,X,Z,THREE,scene,vr,isKey,seguir:p=>setFollow(p,true),lugar:k=>k=='praca'?plaza:k=='parque'?park:k=='prefeitura'?S.pref:S.delegacia};
+const API={S,rnd,ri,pick,clamp,bell,mem,log,kill,caption,marco,addKey,herdeiro,SAL,salario:p=>p.work&&(p.work.type!="escola"||p.job=="professor(a)")?(SAL[p.work.type]||120)*(.6+p.hab/125):0,pos,d2,hh,night,dur,stamp,data,ano:anoDe,fmtR,feliz:mood,amigos,GOV,LEIS,VIS,W,H,B,COLS,ROWS,SPD,FH,SL,X,Z,THREE,scene,vr,isKey,seguir:p=>setFollow(p,true),lugar:k=>k=='praca'?plaza:k=='parque'?park:k=='prefeitura'?S.pref:S.delegacia};
 /* ---- rodar sem olhar a tela (scripts/testar.js e scripts/rodadas.js) ---- */
 function cfgPadrao(d,extra){const c={};if(d)for(const p of d.params)c[p.id]=p.tipo=='tempo'?p.val*(p.un||1440):p.val;for(const k in extra||{}){const p=d&&d.params.find(x=>x.id==k);c[k]=p&&p.tipo=='tempo'?extra[k]*(p.un||1440):extra[k]}return c}
 function avancar(dias){const fim=S.t+dias*1440;
  while(S.t<fim){
   if(emCritico()){for(let i=0;i<30&&S.t<fim&&emCritico();i++)step(2)} // momento decisivo: passo de 2 min
   else{dayStep();park2home()}}}
-function resultado(){const al=S.people.filter(p=>p.alive&&!p.fled),ad=al.filter(p=>p.age>=18),at=ad.filter(p=>p.age<65&&!p.mayor),num=v=>typeof v=='number'?v:/^-?[\d.]+(,\d+)?%?$/.test(String(v).trim())?parseFloat(String(v).replace(/\./g,'').replace(',','.')):NaN;
+function resultado(){const al=S.people.filter(p=>p.alive&&!p.fled),ad=al.filter(p=>p.age>=18),at=ad.filter(p=>p.age<65&&!p.mayor),num=v=>{if(typeof v=='number')return v;const t=String(v).trim().replace(/%$/,'');if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))return parseFloat(t.replace(/\./g,'').replace(',','.'));if(/^-?\d+([.,]\d+)?$/.test(t))return parseFloat(t.replace(',','.'));return NaN};
  return{semente:S.seed,dias:Math.floor(S.t/1440),data:S.mundo&&S.mundo.ano0?data(S.t,true):null,comecaram:S.pop0,vivos:al.length,mortes:S.dead,de_velhice:S.velhice,nasceram:S.nasc,fugiram:S.people.filter(p=>p.fled).length,
   felicidade:+(al.reduce((s,p)=>s+mood(p),0)/(al.length||1)/10).toFixed(2),crimes:Object.values(S.crimesTot).reduce((a,b)=>a+b,0),patrimonio_medio:Math.round(ad.reduce((s,p)=>s+p.din,0)/(ad.length||1)),
   desemprego_pct:Math.round(at.filter(p=>!p.work).length/(at.length||1)*100),eleicoes:S.gov?S.gov.eleicoes:0,protestos:S.protestos,revoltas:S.revoltas,
@@ -1125,4 +1125,5 @@ window.SIM={api:API,eventos:EVENTOS,
 </script>
 <!-- CARTUCHOS: um <script src="cartuchos/ID.js"></script> por evento, sempre antes de SIM.iniciar() -->
 <script src="cartuchos/meteoro_aviso.js"></script>
+<script src="cartuchos/renda_basica.js"></script>
 <script>SIM.iniciar()</script>

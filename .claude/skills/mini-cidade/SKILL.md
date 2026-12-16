@@ -15,7 +15,7 @@ O objetivo é produzir **vídeos de experimento social** como os do canal Mini S
 - `index.html`: o motor (cidade 3D, pessoas, rotina, vida social, economia, crimes, prefeitura, HUD, menu e painel).
 - `cartuchos/`: um evento por arquivo. `_modelo.js` é o esqueleto comentado (não é carregado).
 - `serve.js`: `node serve.js` abre a cidade em http://localhost:2800 e o painel em http://localhost:2800/#painel.
-- `scripts/testar.js`: uma cidade, rápido, sem tela. `scripts/rodadas.js`: 10 cidades + cidades gêmeas, com tabela e dossiês pra roteiro. Ambos precisam do servidor rodando e do Playwright (`npm i -D playwright && npx playwright install chromium`).
+- `scripts/testar.js`: uma cidade, rápido, sem tela. `scripts/rodadas.js`: 10 cidades + cidades gêmeas, com tabela e dossiês pra roteiro. `scripts/verificar.js`: confere um cartucho (sorteios, a mesma semente duas vezes, o link da tela, o que o vídeo precisa e a gêmea). Precisam do Playwright: `npm install` uma vez (se `node_modules/` não existir, rode antes). Os scripts ligam o servidor sozinhos.
 - `resultados/`: saída do `rodadas.js` (não versionar).
 
 ## Referências (leia conforme a tarefa)
@@ -28,6 +28,7 @@ O objetivo é produzir **vídeos de experimento social** como os do canal Mini S
 ## Exemplos prontos (em `references/exemplos/`)
 
 - `meteoro_aviso.js` — **o modelo completo do formato do canal**: aviso de 10 anos com data, crença que cai e volta, falso profeta, alarme falso, pedaço que cai antes, abrigos, bunker particular (mercado), bunker público pago com imposto prometido na eleição, lista de prioridade, gastança, festa do fim do mundo, protagonistas com herdeiros, `legenda`/`barra`/`serie`/`resumo`/`manchete` e cidade gêmea (`controle`). Resultado de referência em 10 cidades: ~44% sobrevivem, contra ~3% sem aviso.
+- `renda_basica.js` — **o modelo completo de "regra nova por anos, com cidade gêmea"**: R$ 600 por mês por 10 anos pagos por imposto sobre salário, mercado de trabalho igual nas duas cidades (demissão e contratação), largar o emprego, voltar a estudar, negócio próprio que abre e quebra, quem paga mais vai embora, eleição que pode aumentar/acabar/trazer de volta, boato x realidade (`ach`, "acham que pararam"), dívida no humor das duas cidades, um marco por ano com os números. Dados reais: Finlândia, Stockton, Alasca, Quênia, Maricá. Resultado de referência em 10 cidades: 92,9% trabalhando contra 93,7% na gêmea, endividados 18% contra 24%, e a cidade acha que 33% pararam (foram 1,7%).
 - `peste_negra.js` — doença com dados históricos, vetor (ratos de casa em casa), época medieval (`mundo`), ricos fugindo, procissão.
 - `gripe.js` — contágio em encontros, variante que muta, imunidade por variante, médico cético.
 - `vampiro.js` — agente com personalidade própria que caça, morde e transforma; caçadores, suspeitos e acusações falsas.
@@ -51,7 +52,7 @@ Os exemplos antigos são mais simples: ao usar um deles num vídeo, acrescente o
    - `legenda`, `barra` (4–5 números do tema), `stats`, `serie` (a curva principal), `resumo` (números com recortes por grupo) e `manchete`;
    - `plataforma`/`voto` se o tema mexe com política; `crise` com `g` alto só perto do clímax; `pensa` com frases que mudam com o estado; `rapidoAte` se houver um momento decisivo.
 5. **Ligue no `index.html`:** `<script src="cartuchos/<id>.js"></script>` na linha `<!-- CARTUCHOS: ... -->`, antes de `<script>SIM.iniciar()</script>`.
-6. **Teste e calibre.** `node serve.js` em segundo plano, depois `node scripts/testar.js <id> <duração> 1` (sem erros?) e `node scripts/rodadas.js <id> <duração> 10`. Confira: o resultado bate com o dado real? A gêmea difere de forma clara? As curvas têm o desenho esperado (ex.: crença 70% → cai → volta)? Os marcos de uma cidade contam uma história com nomes? Se a cidade inteira muda de ideia de uma vez, a `conversa` está forte demais. Se há protestos e eleições antecipadas demais, `humor` ou `crise` estão fortes demais. Ajuste e rode de novo.
+6. **Teste e calibre.** `node scripts/verificar.js <id> 2a` (zero falhas: a semente repete a história nos scripts e na tela), depois `node scripts/testar.js <id> <duração> 1` e `node scripts/rodadas.js <id> <duração> 10`. Confira: o resultado bate com o dado real? A gêmea difere de forma clara? As curvas têm o desenho esperado (ex.: crença 70% → cai → volta)? Os marcos de uma cidade contam uma história com nomes? Se a cidade inteira muda de ideia de uma vez, a `conversa` está forte demais. Se há protestos e eleições antecipadas demais, `humor` ou `crise` estão fortes demais. Ajuste e rode de novo.
 7. **Conte ao usuário**, em português simples: o nome no menu, o que cada parâmetro faz, a tabela das 10 cidades (média, melhor, pior, gêmea) e 3 ou 4 marcos de uma cidade. Ofereça o roteiro. Lembre que no menu há "Começar do zero com esse cenário" e "Soltar nesta cidade, sem reiniciar", e dê o link pronto de uma cidade (`http://localhost:2800/#cenario=<id>&semente=<n>&pop=1000`).
 
 "Mais intenso" ou "mais forte" muda o valor padrão de um parâmetro (ou um multiplicador `intens`), não a lógica.
@@ -67,6 +68,10 @@ Siga `references/roteiro.md`: rode as 10 cidades, escolha a cidade contada, mont
 - Efeitos por conversa têm que ser pequenos: cada pessoa conversa várias vezes por dia.
 - `mem(p, texto)` para o que acontece com alguém, `marco` para viradas da história, `log` para o diário, `caption` para momentos grandes (curto, maiúsculo, "NOME: FATO").
 - Uma época diferente vai em `mundo:{carros:false, medicina:0.1}`.
+
+## Regras que duram anos
+
+Regra que dura anos (lei, benefício, proibição): siga `renda_basica.js`. O que muda com a regra tem que existir **também na gêmea** (o mercado de trabalho, a dívida pesando no humor), senão a comparação mede o código e não a regra. Guarde o resultado em `e.res` e marque `e.fim` quando a regra termina, pra quem nasce depois não mudar os números.
 
 ## Quando o pedido não cabe num cartucho
 

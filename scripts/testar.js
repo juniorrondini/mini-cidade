@@ -2,7 +2,7 @@
 //   node scripts/testar.js <cenario> [duração] [semente] [--pop 1000] [--p id=valor] [--gemea] [--dossie]
 // duração: 30 (dias), 6m (meses) ou 10a (anos). --p muda um parâmetro do menu (na unidade do menu).
 // --gemea roda a mesma cidade com controle=1 (sem a intervenção). --dossie imprime tudo (logs, marcos, linhas do tempo).
-// Precisa do servidor rodando (node serve.js) e do Playwright (npm i -D playwright && npx playwright install chromium).
+// Precisa do Playwright (npm install, uma vez). O servidor liga sozinho se não estiver rodando.
 const {abrir,rodar,lerArgs,lerDuracao}=require('./_motor');
 const {pos,op}=lerArgs(process.argv.slice(2));
 const [cen='cidade',dur='30',seed='']=pos;

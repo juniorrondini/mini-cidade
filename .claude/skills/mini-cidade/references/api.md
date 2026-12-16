@@ -3,7 +3,7 @@
 ```js
 SIM.registrar('id', api => {
   const { S, rnd, ri, pick, clamp, bell, mem, log, kill, caption, marco, addKey, isKey, herdeiro,
-          pos, d2, hh, night, dur, stamp, data, ano, fmtR, feliz, amigos, GOV, LEIS, VIS,
+          pos, d2, hh, night, dur, stamp, data, ano, fmtR, feliz, amigos, salario, SAL, GOV, LEIS, VIS,
           W, H, B, COLS, ROWS, SPD, vr, lugar, seguir, THREE, scene, X, Z, SL, FH } = api;
   return { /* definição */ };
 });
@@ -66,6 +66,8 @@ Vida: `par` (parceiro), `mae`, `pai`, `kids`, `am` (amizades `{id: pontos}`, 6+ 
 - `mem(p, texto)` linha do tempo da pessoa e balão. `log(texto)` diário. `caption(TEXTO, cor)` letreiro grande na tela **e** marco. `marco(texto, cor)` marco sem letreiro (vai pro painel, pro dossiê e pro roteiro: use pras viradas da história, com nome, idade e número).
 - `data(t, longa)` → "22/01/2036" ou "22 de janeiro de 2036"; `ano(t)` → 2036 (precisam de `mundo.ano0`). `dur(min)` → "3 anos". `stamp()` → data e hora do log.
 - `feliz(p)` felicidade 0–100 da pessoa; `amigos(p)` amigos vivos; `fmtR(v)` dinheiro ("R$ 45 mil").
+- `salario(p)` quanto a pessoa ganha por dia (0 se não trabalha; o motor paga isso todo dia em `p.din`). `SAL` é a tabela por tipo de trabalho. Pra mudar o emprego de alguém: tire de `p.work.occ`, troque `p.work` e `p.job` (`'desempregado(a)'`, `'trabalha: loja'`). Quem trabalha na escola só é professor se `p.job=='professor(a)'`. O motor não demite nem contrata adultos sozinho: se o tema mexe com trabalho, faça um mercado de trabalho no cartucho que rode **nas duas cidades** (veja `renda_basica.js`).
+- Números em `stats` e `barra` podem ser texto com vírgula ("92,8%", "1.250"): os scripts entendem os dois formatos.
 - `GOV.lei('quarentena')`, `GOV.obedece(p)`.
 - `VIS.burst(x, y, cor, raio, ms)` faz um anel no chão. `VIS.clock(true)` liga o relógio da praça; `VIS.meteor(e, agora)` e `VIS.impact(e)` usam `e.impact`, `e.x`, `e.y`, `e.r`.
 - `lugar('praca'|'parque'|'prefeitura'|'delegacia')` devolve o bloco ou o prédio (prédios têm `.door`, `.cx`, `.cy`).
@@ -73,6 +75,8 @@ Vida: `par` (parceiro), `mae`, `pai`, `kids`, `am` (amizades `{id: pontos}`, 6+ 
 - `d2(a, b)` é a distância ao quadrado em quadras, `pos(p)` dá a posição (a porta, se estiver dentro).
 
 ## Rodar sem a tela (scripts e testes)
+
+Pra conferir um cartucho: `node scripts/verificar.js <id> 2a` (sorteios, a mesma semente duas vezes, o link da tela e o que o vídeo precisa).
 
 No navegador, `SIM.nova(cenario, cfg, semente, pop)` começa uma cidade pausada (cfg na unidade do menu, ex.: `{prazo:10}` = 10 anos), `SIM.avancar(dias)` roda rápido, `SIM.resultado()` devolve números e `SIM.dossie()` devolve tudo (marcos, logs, linhas do tempo, votações). `SIM.tela=false` desliga o desenho. Os scripts `testar.js` e `rodadas.js` fazem isso por você.
 

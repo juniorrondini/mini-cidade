@@ -5,13 +5,14 @@ Use depois que o cartucho estiver testado. Leia antes `formato-canal.md` (estrut
 ## 1. Rodar as 10 cidades
 
 ```bash
-node serve.js                                           # em segundo plano
-node scripts/rodadas.js <id> <duração> 10               # ex.: meteoro_aviso 11a 10
+node scripts/verificar.js <id> 2a                       # zero falhas antes de gastar tempo com o roteiro
+node scripts/rodadas.js <id> <duração> 10               # ex.: meteoro_aviso 11a 10, renda_basica 10a 10
 ```
+Os scripts ligam o servidor sozinhos. Pra gravar, ligue `node serve.js` em segundo plano.
 - Duração: `30` (dias), `6m` (meses) ou `10a` (anos). Rode um pouco além do momento decisivo (ex.: 10 anos de aviso → `11a`).
 - `--p id=valor` muda um parâmetro, `--pop 500` muda a população, `--semente 21` começa de outra semente.
 - Se o cartucho tem o parâmetro `controle`, cada cidade roda também a **gêmea** (mesma semente, sem a intervenção).
-- 1.000 pessoas por 11 anos: cerca de 2 minutos para 10 cidades mais 10 gêmeas.
+- 1.000 pessoas por 11 anos: cerca de 1 minuto e meio para 10 cidades mais 10 gêmeas.
 
 A saída tem a tabela (média, menor, maior, gêmea, "com > gêmea em X de 10") e a pasta `resultados/<id>-<data>/`:
 - `resumo.json`: todos os números de todas as cidades.
